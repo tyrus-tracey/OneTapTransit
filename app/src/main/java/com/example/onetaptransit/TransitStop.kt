@@ -9,6 +9,6 @@ package com.example.onetaptransit
 data class TransitStop(
     val stopCode: String,
     val internalStopName: String,
-    var externalStopName: String = internalStopName,
-    val ignoreList: List<String> = emptyList()
+    val externalStopName: String = internalStopName,
+    val ignoreList: Set<String> = emptySet()
 )

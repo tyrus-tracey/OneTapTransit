@@ -289,10 +289,38 @@ class TransitViewModel @Inject constructor(
     }
 
     fun updateLongClickedTransitStop(newStopCode: String?, newStopName: String?) {
-        _savedTransitStopsState.update {it.copy(
+        _savedTransitStopsState.update { it.copy(
             longClickedStopCode = newStopCode,
             longClickedStopName = newStopName
         )}
+    }
+
+    fun addHeadsignToIgnoreListForTransitStop(stopCode: String, headsign: String) {
+        _savedTransitStopsState.update { state ->
+            state.copy(
+                userSavedTransitStops = state.userSavedTransitStops.map { transitStop ->
+                    if (transitStop.stopCode == stopCode) {
+                        transitStop.copy(ignoreList = transitStop.ignoreList + headsign)
+                    } else {
+                        transitStop
+                    }
+                }
+            )
+        }
+    }
+
+    fun clearIgnoreListForTransitStop(stopCode: String) {
+        _savedTransitStopsState.update { state ->
+            state.copy(
+                userSavedTransitStops = state.userSavedTransitStops.map { transitStop ->
+                    if (transitStop.stopCode == stopCode) {
+                        transitStop.copy(ignoreList = emptySet())
+                    } else {
+                        transitStop
+                    }
+                }
+            )
+        }
     }
 
     /**
