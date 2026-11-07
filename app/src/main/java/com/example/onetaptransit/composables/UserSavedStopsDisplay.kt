@@ -34,7 +34,8 @@ fun UserSavedStopsDisplay(
     savedTransitStopsState: List<TransitStop>,
     nextArrivalsState: State<NextArrivalsState>,
     onStopBannerClick: (String) -> Unit,
-    onStopBannerLongClick: (String, String) -> Unit
+    onStopBannerLongClick: (String, String) -> Unit,
+    onNextArrivalLongClick: (String, String, String) -> Unit
 ) {
     Column(modifier = Modifier
         .background(Color.Gray)
@@ -46,6 +47,7 @@ fun UserSavedStopsDisplay(
                 nextArrivalsState,
                 onStopBannerClick,
                 onStopBannerLongClick,
+                onNextArrivalLongClick
             )
         }
     }
@@ -55,13 +57,15 @@ fun UserSavedStopsDisplay(
  * Displays a stop's stopcode and a short descriptor.
  * Designed to be clicked to query for this stop's next arrivals; the stopcode is passed up to the viewModel.
  * If long-clicked, will pass up stopcode & stopname to create an alert dialog to remove this stop.
+ * If a next arrival display is long-clicked, will pass up stopcode, stopname, and headsign to viewModel.
  */
 @Composable
 fun TransitStopBanner(
     transitStop: TransitStop,
     nextArrivalsState: State<NextArrivalsState>,
     onClick: (String) -> Unit,
-    onLongClick: (String, String) -> Unit
+    onLongClick: (String, String) -> Unit,
+    onNextArrivalLongClick: (String, String, String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -118,7 +122,15 @@ fun TransitStopBanner(
                 nextArrivalsState.value.nextArrivalsMap.getValue(transitStop.stopCode)
             for (nextArrival in nextArrivals) {
                 if (!transitStop.ignoreList.contains(nextArrival.tripHeadsign)) {
-                    NextArrivalDisplay(nextArrival)
+                    NextArrivalDisplay(
+                        nextArrival
+                    ) { headsign ->
+                        onNextArrivalLongClick(
+                            transitStop.stopCode,
+                            transitStop.externalStopName,
+                            headsign
+                        )
+                    }
                 }
             }
         }
@@ -127,16 +139,24 @@ fun TransitStopBanner(
 
 /**
  * Displays a single next arrival time, including route and headsign information.
+ * Designed to be long-clicked so user can add this headsign to the ignore list.
  */
 @Composable
 fun NextArrivalDisplay(
-    nextArrival: VehicleStopTime
+    nextArrival: VehicleStopTime,
+    onLongClick: (String) -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 2.dp, end = 2.dp)
             .height(64.dp)
+            .combinedClickable(
+                onClick = {},
+                onLongClick = {
+                    onLongClick(nextArrival.tripHeadsign)
+                }
+            )
             .background(Color(android.graphics.Color.BLUE)),
         verticalAlignment = Alignment.CenterVertically
     ) {

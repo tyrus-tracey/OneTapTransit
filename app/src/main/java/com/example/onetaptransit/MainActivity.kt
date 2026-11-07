@@ -147,14 +147,19 @@ class MainActivity : ComponentActivity() {
                             onStopBannerLongClick = { stopCode, stopName ->
                                 transitViewModel.updateLongClickedTransitStop(stopCode, stopName)
                                 transitViewModel.updateShowRemoveStopAlertDialog(true)
+                            },
+                            onNextArrivalLongClick = { stopCode, stopName, headsign ->
+                                transitViewModel.updateLongClickedTransitStop(stopCode, stopName)
+                                transitViewModel.updateLongClickedHeadsign(headsign)
+                                transitViewModel.updateShowIgnoreHeadsignDialog(true)
                             }
                         )
 
-                        if (savedTransitStopsState.value.showRemoveStopAlertDialog) {
+                        if (savedTransitStopsState.value.showRemoveStopDialog) {
                             val stopCode = savedTransitStopsState.value.longClickedStopCode
                             val stopName = savedTransitStopsState.value.longClickedStopName
                             if (stopCode == null || stopName == null) {
-                                Log.e("MAIN ACTIVITY", "Attempted to create Alert Dialog, but selected transitStop state value is null: stopCode: $stopCode, stopName: $stopName")
+                                Log.e("MAIN ACTIVITY", "Attempted to create Remove Stop Dialog, but selected transitStop state value is null: stopCode: $stopCode, stopName: $stopName")
                             } else {
                                 Dialog(
                                     onDismissRequest = { transitViewModel.updateShowRemoveStopAlertDialog(false) }
@@ -193,6 +198,54 @@ class MainActivity : ComponentActivity() {
                                                 transitViewModel.updateShowRemoveStopAlertDialog(false)
                                             }) {
                                                 Text(text="Cancel")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (savedTransitStopsState.value.showIgnoreHeadsignDialog) {
+                            Dialog(
+                                onDismissRequest = { transitViewModel.updateShowIgnoreHeadsignDialog(false) }
+                            ) {
+                                val stopCode = savedTransitStopsState.value.longClickedStopCode
+                                val stopName = savedTransitStopsState.value.longClickedStopName
+                                val headsign = savedTransitStopsState.value.longClickedHeadsign
+                                if (stopCode == null || stopName == null || headsign == null) {
+                                    Log.e("MAIN ACTIVITY", "Attempted to create Ignore Headsign Dialog, but selected transitStop state value is null: stopCode: $stopCode, stopName: $stopName, headsign: $headsign")
+                                } else {
+
+                                    Card(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(375.dp)
+                                            .padding(16.dp),
+                                        shape = RoundedCornerShape(16.dp)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxSize(),
+                                            verticalArrangement = Arrangement.Center,
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {
+                                            Text(
+                                                text = "$stopCode $stopName",
+                                                fontSize = 16.sp,
+                                                textAlign = TextAlign.Center
+                                            )
+                                            TextButton(onClick = {
+                                                transitViewModel.addHeadsignToIgnoreListForTransitStop(stopCode, headsign)
+                                                transitViewModel.updateShowIgnoreHeadsignDialog(false)
+                                            }) {
+                                                Text(text = "Ignore updates for $headsign")
+                                            }
+                                            TextButton(onClick = {
+                                                transitViewModel.updateShowIgnoreHeadsignDialog(
+                                                    false
+                                                )
+                                            }) {
+                                                Text(text = "Cancel")
                                             }
                                         }
                                     }

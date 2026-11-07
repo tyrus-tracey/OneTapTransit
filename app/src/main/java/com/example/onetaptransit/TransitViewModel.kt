@@ -231,6 +231,7 @@ class TransitViewModel @Inject constructor(
      */
     fun saveTransitStop() {
         val userEntryStopCode = transitState.value.userEntryStopCode
+
         viewModelScope.launch {
             updateAddStopState(SimpleWorkState.IN_PROGRESS)
             if (!repo.validateStopCode(userEntryStopCode)) {
@@ -239,14 +240,15 @@ class TransitViewModel @Inject constructor(
                 return@launch
             }
 
-            val stop = repo.getStopByStopCode(userEntryStopCode)
-            val transitStop = TransitStop(stop.stopCode, stop.stopName)
-
-            if (savedTransitStopsState.value.userSavedTransitStops.contains(transitStop)) {
+            val userSavedStopCodes = savedTransitStopsState.value.userSavedTransitStops.map { stop -> stop.stopCode }
+            if (userSavedStopCodes.contains(userEntryStopCode)) {
                 updateAddStopState(SimpleWorkState.FAILED)
                 Log.d("TRACE", "Duplicate stop code.")
                 return@launch
             }
+
+            val stop = repo.getStopByStopCode(userEntryStopCode)
+            val transitStop = TransitStop(stop.stopCode, stop.stopName)
 
             _savedTransitStopsState.update { state ->
                 state.copy(
@@ -285,7 +287,7 @@ class TransitViewModel @Inject constructor(
     }
 
     fun updateShowRemoveStopAlertDialog(newState: Boolean) {
-        _savedTransitStopsState.update { it.copy(showRemoveStopAlertDialog = newState) }
+        _savedTransitStopsState.update { it.copy(showRemoveStopDialog = newState) }
     }
 
     fun updateLongClickedTransitStop(newStopCode: String?, newStopName: String?) {
@@ -293,6 +295,14 @@ class TransitViewModel @Inject constructor(
             longClickedStopCode = newStopCode,
             longClickedStopName = newStopName
         )}
+    }
+
+    fun updateLongClickedHeadsign(newHeadsign: String?) {
+        _savedTransitStopsState.update { it.copy(longClickedHeadsign = newHeadsign) }
+    }
+
+    fun updateShowIgnoreHeadsignDialog(newState: Boolean) {
+        _savedTransitStopsState.update { it.copy(showIgnoreHeadsignDialog = newState) }
     }
 
     fun addHeadsignToIgnoreListForTransitStop(stopCode: String, headsign: String) {
@@ -423,9 +433,11 @@ data class GTFSStaticDataImportProgressState(
 data class SavedTransitStopsState(
     val addNewStopWorkState: SimpleWorkState = SimpleWorkState.STANDBY,
     val userSavedTransitStops: List<TransitStop> = emptyList(),
-    val showRemoveStopAlertDialog : Boolean = false,
+    val showRemoveStopDialog : Boolean = false,
+    val showIgnoreHeadsignDialog: Boolean = false,
     val longClickedStopCode : String? = null,
-    val longClickedStopName : String? = null
+    val longClickedStopName : String? = null,
+    val longClickedHeadsign : String? = null
 )
 
 // State class for when user queries for a stop's next arrivals.
