@@ -249,18 +249,25 @@ class TransitViewModel @Inject constructor(
 
             val stop = repo.getStopByStopCode(userEntryStopCode)
             val transitStop = TransitStop(stop.stopCode, stop.stopName)
+            addTransitStop(transitStop)
 
-            _savedTransitStopsState.update { state ->
-                state.copy(
-                    userSavedTransitStops = state.userSavedTransitStops + transitStop
-                )
-            }
             updateAddStopState(SimpleWorkState.SUCCESS)
         }
     }
 
+    fun addTransitStop(transitStop: TransitStop) {
+        _savedTransitStopsState.update { state ->
+            state.copy(
+                userSavedTransitStops = state.userSavedTransitStops + transitStop
+            )
+        }
+        viewModelScope.launch {
+            repo.addUserSavedTransitStop(transitStop)
+        }
+    }
+
     /**
-     * Removes a given TransitStop from the user-saved TransitStop list.
+     * Removes a given TransitStop from the savedTransitStop state.
      * TODO: double-check this does nothing if input doens't exist in list.
      */
     fun removeTransitStop(transitStop: TransitStop) {
@@ -268,6 +275,10 @@ class TransitViewModel @Inject constructor(
             state.copy(
                 userSavedTransitStops = state.userSavedTransitStops - transitStop
             )
+        }
+
+        viewModelScope.launch {
+            repo.removeUserSavedTransitStop(transitStop.stopCode)
         }
     }
 

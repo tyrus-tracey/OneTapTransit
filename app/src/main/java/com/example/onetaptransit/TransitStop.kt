@@ -1,5 +1,7 @@
 package com.example.onetaptransit
 
+import com.example.onetaptransit.staticdata.UserSavedTransitStop
+
 /**
  * Bundles stop information directly relevant to the user.
  * internalStopName: The stop name as written in stops.txt.
@@ -12,3 +14,21 @@ data class TransitStop(
     val externalStopName: String = internalStopName,
     val ignoreList: Set<String> = emptySet()
 )
+
+fun userSavedTransitStopToTransitStop(userSavedTransitStop: UserSavedTransitStop) : TransitStop {
+    return TransitStop(
+        userSavedTransitStop.stopCode,
+        userSavedTransitStop.internalStopName,
+        userSavedTransitStop.externalStopName,
+        userSavedTransitStop.ignoreList.split(',').toSet()
+    )
+}
+
+fun transitStopToUserSavedTransitStop(transitStop: TransitStop) : UserSavedTransitStop {
+    return UserSavedTransitStop(
+        transitStop.stopCode,
+        transitStop.internalStopName,
+        transitStop.externalStopName,
+        transitStop.ignoreList.joinToString(",")
+    )
+}

@@ -16,8 +16,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Database(
-    entities = [Route::class, Trip::class, Calendar::class, CalendarDate::class, Stop::class, StopTime::class],
-    version = 8,
+    entities = [Route::class, Trip::class, Calendar::class, CalendarDate::class, Stop::class, StopTime::class, UserSavedTransitStop::class],
+    version = 9,
     exportSchema = false
 )
 @ColumnTypeConverters(Converters::class)
@@ -78,6 +78,14 @@ data class Stop(
     @ColumnInfo("stop_code") val stopCode: String,
     @ColumnInfo("stop_name") val stopName: String,
     @ColumnInfo("zone_id") val zoneID: String
+)
+
+@Entity
+data class UserSavedTransitStop(
+    @PrimaryKey @ColumnInfo("stop_code") val stopCode: String,
+    @ColumnInfo("internal_stop_name") val internalStopName: String,
+    @ColumnInfo("external_stop_name") val externalStopName: String,
+    @ColumnInfo("ignore_list") val ignoreList: String
 )
 
 // A Route can correspond to many Trips

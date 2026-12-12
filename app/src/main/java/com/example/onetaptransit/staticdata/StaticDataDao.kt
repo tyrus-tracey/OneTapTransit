@@ -1,6 +1,7 @@
 package com.example.onetaptransit.staticdata
 
 import androidx.room3.Dao
+import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
@@ -31,6 +32,12 @@ interface StaticDataDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun InsertStopTimesBlocking(stop_times: List<StopTime>) : List<Long>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun InsertUserSavedTransitStops(userSavedTransitStops: List<UserSavedTransitStop>) : List<Long>
+
+    @Delete()
+    suspend fun DeleteUserSavedTransitStop(userSavedTransitStop: UserSavedTransitStop) : Int
 
     @Query("""
         DELETE from Route
@@ -137,4 +144,19 @@ interface StaticDataDao {
     suspend fun getStopsByStopCode(
         stopCode: String
     ): List<Stop>
+
+    @Transaction
+    @Query("""
+        SELECT *
+        From UserSavedTransitStop
+    """)
+    suspend fun getAllUserSavedTransitStops() : List<UserSavedTransitStop>
+
+    @Transaction
+    @Query("""
+        SELECT *
+        FROM UserSavedTransitStop
+        WHERE stop_code = :stopCode 
+    """)
+    suspend fun getUserSavedTransitStopByStopCode(stopCode: String): List<UserSavedTransitStop>
 }

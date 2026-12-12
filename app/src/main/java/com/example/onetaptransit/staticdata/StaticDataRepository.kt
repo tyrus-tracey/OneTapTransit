@@ -1,8 +1,11 @@
 package com.example.onetaptransit.staticdata
 
 import android.util.Log
+import com.example.onetaptransit.TransitStop
 import com.example.onetaptransit.consts.HOURS_PER_DAY
 import com.example.onetaptransit.consts.SECONDS_PER_DAY
+import com.example.onetaptransit.transitStopToUserSavedTransitStop
+import com.example.onetaptransit.userSavedTransitStopToTransitStop
 import com.example.onetaptransitprivate.ServiceTime
 import com.jsoizo.kotlincsv.csvReader
 import com.jsoizo.kotlincsv.reader.read
@@ -192,4 +195,29 @@ class StaticDataRepository @Inject constructor(
         }
     }
 
+    suspend fun getAllUserSavedTransitStops() : List<TransitStop> {
+        return staticDataDao.getAllUserSavedTransitStops().map { userSavedTransitStop ->
+            userSavedTransitStopToTransitStop(userSavedTransitStop)
+        }
+    }
+
+    suspend fun addUserSavedTransitStop(transitStop: TransitStop) {
+        staticDataDao.InsertUserSavedTransitStops(
+            listOf(transitStopToUserSavedTransitStop(transitStop))
+        )
+    }
+
+    suspend fun removeUserSavedTransitStop(stopCode: String) : Boolean {
+        val userSavedTransitStop = staticDataDao.getUserSavedTransitStopByStopCode(stopCode)
+        if (userSavedTransitStop.isEmpty()) {
+            Log.e("REPO::removeUserSavedTransitStop", "Failed to find transit stop with PK: $stopCode in DB.")
+            return false
+        }
+
+        if (staticDataDao.DeleteUserSavedTransitStop(userSavedTransitStop.first()) == 0) {
+            Log.e("REPO::removeUserSavedTransitStop", "Failed to delete transit stop with PK: $stopCode from DB.")
+            return false
+        }
+        return true
+    }
 }
