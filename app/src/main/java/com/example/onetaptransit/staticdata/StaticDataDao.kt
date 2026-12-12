@@ -6,6 +6,7 @@ import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Transaction
+import androidx.room3.Update
 
 @Dao
 interface StaticDataDao {
@@ -36,8 +37,11 @@ interface StaticDataDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun InsertUserSavedTransitStops(userSavedTransitStops: List<UserSavedTransitStop>) : List<Long>
 
-    @Delete()
+    @Delete
     suspend fun DeleteUserSavedTransitStop(userSavedTransitStop: UserSavedTransitStop) : Int
+
+    @Update
+    suspend fun UpdateUserSavedTransitStop(userSavedTransitStop: UserSavedTransitStop) : Int
 
     @Query("""
         DELETE from Route

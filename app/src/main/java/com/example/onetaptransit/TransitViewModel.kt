@@ -250,6 +250,9 @@ class TransitViewModel @Inject constructor(
             val stop = repo.getStopByStopCode(userEntryStopCode)
             val transitStop = TransitStop(stop.stopCode, stop.stopName)
             addTransitStop(transitStop)
+            viewModelScope.launch {
+                repo.addUserSavedTransitStop(transitStop)
+            }
 
             updateAddStopState(SimpleWorkState.SUCCESS)
         }
@@ -260,9 +263,6 @@ class TransitViewModel @Inject constructor(
             state.copy(
                 userSavedTransitStops = state.userSavedTransitStops + transitStop
             )
-        }
-        viewModelScope.launch {
-            repo.addUserSavedTransitStop(transitStop)
         }
     }
 
@@ -275,10 +275,6 @@ class TransitViewModel @Inject constructor(
             state.copy(
                 userSavedTransitStops = state.userSavedTransitStops - transitStop
             )
-        }
-
-        viewModelScope.launch {
-            repo.removeUserSavedTransitStop(transitStop.stopCode)
         }
     }
 
@@ -294,7 +290,19 @@ class TransitViewModel @Inject constructor(
             return
         }
         removeTransitStop(transitStop)
+        viewModelScope.launch {
+            repo.removeUserSavedTransitStop(transitStop.stopCode)
+        }
         updateNextArrivals(stopCode, emptyList())
+    }
+
+    fun loadUserSavedTransitStops() {
+        viewModelScope.launch {
+            val transitStops = repo.getAllUserSavedTransitStops()
+            for (transitStop in transitStops) {
+                addTransitStop(transitStop)
+            }
+        }
     }
 
     fun updateShowRemoveStopAlertDialog(newState: Boolean) {
@@ -328,6 +336,16 @@ class TransitViewModel @Inject constructor(
                 }
             )
         }
+
+        // Persist change in DB.
+        viewModelScope.launch {
+            val transitStop = savedTransitStopsState.value.userSavedTransitStops.find { it.stopCode == stopCode }
+            if (transitStop == null) {
+                Log.e("VIEWMODEL::addHeadsignToIgnoreListForTransitStop", "Failed to find stopcode: $stopCode in savedtransitStopsState.userSavedTransitstops")
+                return@launch
+            }
+            repo.addUserSavedTransitStop(transitStop)
+        }
     }
 
     fun clearIgnoreListForTransitStop(stopCode: String) {
@@ -341,6 +359,16 @@ class TransitViewModel @Inject constructor(
                     }
                 }
             )
+        }
+
+        // Persist change in DB.
+        viewModelScope.launch {
+            val transitStop = savedTransitStopsState.value.userSavedTransitStops.find { it.stopCode == stopCode }
+            if (transitStop == null) {
+                Log.e("VIEWMODEL::clearIgnoreListForTransitStop", "Failed to find stopcode: $stopCode in savedtransitStopsState.userSavedTransitstops")
+                return@launch
+            }
+            repo.addUserSavedTransitStop(transitStop)
         }
     }
 

@@ -52,6 +52,8 @@ class MainActivity : ComponentActivity() {
                 val nextArrivalsState = transitViewModel.nextArrivalsState.collectAsStateWithLifecycle()
                 val savedTransitStopsState = transitViewModel.savedTransitStopsState.collectAsStateWithLifecycle()
 
+                transitViewModel.loadUserSavedTransitStops()
+
                 if (gtfsStaticDataImportState.isLoading) {
                     GTFSStaticDataImportDisplay(
                         gtfsStaticDataImportState,
