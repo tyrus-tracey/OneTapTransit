@@ -305,6 +305,14 @@ class TransitViewModel @Inject constructor(
         }
     }
 
+    fun updateShowStopRenameDialog(newState: Boolean) {
+        _savedTransitStopsState.update { it.copy(showStopRenameDialog = newState) }
+    }
+
+    fun updateUserEntryNewStopName(newStopName: String) {
+        _savedTransitStopsState.update { it.copy(userEntryNewStopName = newStopName) }
+    }
+
     fun updateShowRemoveStopAlertDialog(newState: Boolean) {
         _savedTransitStopsState.update { it.copy(showRemoveStopDialog = newState) }
     }
@@ -360,6 +368,32 @@ class TransitViewModel @Inject constructor(
                 }
             )
         }
+
+        // Persist change in DB.
+        viewModelScope.launch {
+            val transitStop = savedTransitStopsState.value.userSavedTransitStops.find { it.stopCode == stopCode }
+            if (transitStop == null) {
+                Log.e("VIEWMODEL::clearIgnoreListForTransitStop", "Failed to find stopcode: $stopCode in savedtransitStopsState.userSavedTransitstops")
+                return@launch
+            }
+            repo.addUserSavedTransitStop(transitStop)
+        }
+    }
+
+    fun renameExternalStopName(stopCode: String) {
+        _savedTransitStopsState.update { state ->
+            state.copy(
+                userSavedTransitStops = state.userSavedTransitStops.map { transitStop ->
+                    if (transitStop.stopCode == stopCode) {
+                        val newStopName = savedTransitStopsState.value.userEntryNewStopName
+                        transitStop.copy(externalStopName = newStopName)
+                    } else {
+                        transitStop
+                    }
+                }
+            )
+        }
+        updateUserEntryNewStopName("")
 
         // Persist change in DB.
         viewModelScope.launch {
@@ -472,8 +506,10 @@ data class GTFSStaticDataImportProgressState(
 data class SavedTransitStopsState(
     val addNewStopWorkState: SimpleWorkState = SimpleWorkState.STANDBY,
     val userSavedTransitStops: List<TransitStop> = emptyList(),
-    val showRemoveStopDialog : Boolean = false,
+    val showStopRenameDialog: Boolean = false,
+    val userEntryNewStopName: String = "",
     val showIgnoreHeadsignDialog: Boolean = false,
+    val showRemoveStopDialog : Boolean = false,
     val longClickedStopCode : String? = null,
     val longClickedStopName : String? = null,
     val longClickedHeadsign : String? = null

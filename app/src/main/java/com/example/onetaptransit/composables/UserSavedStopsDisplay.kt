@@ -92,7 +92,7 @@ fun TransitStopBanner(
             ) {
                 Text(
                     modifier = Modifier.padding(start = 8.dp, end = 8.dp),
-                    text = transitStop.stopCode + " " + transitStop.externalStopName,
+                    text = transitStop.externalStopName,
                     fontSize = 18.sp,
                     textAlign = TextAlign.Left
                 )

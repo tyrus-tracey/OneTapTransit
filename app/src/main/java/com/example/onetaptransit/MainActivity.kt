@@ -15,16 +15,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -135,8 +140,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-
-
                         UserSavedStopsDisplay(
                             savedTransitStopsState.value.userSavedTransitStops,
                             nextArrivalsState,
@@ -185,16 +188,21 @@ class MainActivity : ComponentActivity() {
                                                 textAlign = TextAlign.Center
                                             )
                                             TextButton(onClick = {
-                                                transitViewModel.removeTransitStopByStopCode(stopCode)
-                                                transitViewModel.updateShowRemoveStopAlertDialog(false)
+                                                transitViewModel.updateShowStopRenameDialog(true)
                                             }) {
-                                                Text(text="Remove Stop")
+                                                Text(text="Rename")
                                             }
                                             TextButton(onClick = {
                                                 transitViewModel.clearIgnoreListForTransitStop(stopCode)
                                                 transitViewModel.updateShowRemoveStopAlertDialog(false)
                                             }) {
                                                 Text(text="Reset Ignore List")
+                                            }
+                                            TextButton(onClick = {
+                                                transitViewModel.removeTransitStopByStopCode(stopCode)
+                                                transitViewModel.updateShowRemoveStopAlertDialog(false)
+                                            }) {
+                                                Text(text="Remove Stop")
                                             }
                                             TextButton(onClick = {
                                                 transitViewModel.updateShowRemoveStopAlertDialog(false)
@@ -204,6 +212,29 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 }
+                            }
+                        }
+
+                        if (savedTransitStopsState.value.showStopRenameDialog) {
+                            transitViewModel.updateShowRemoveStopAlertDialog(false)
+                            Dialog(onDismissRequest = { transitViewModel.updateShowStopRenameDialog(false) }) {
+                                val stopcode = savedTransitStopsState.value.longClickedStopCode ?: ""
+                                val focusmngr = LocalFocusManager.current
+
+                                TextField(
+                                    value = savedTransitStopsState.value.userEntryNewStopName,
+                                    onValueChange = { transitViewModel.updateUserEntryNewStopName(it) },
+                                    label = { Text("Enter new stop name: ")},
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                    keyboardActions = KeyboardActions(
+                                        onDone = {
+                                            focusmngr.clearFocus()
+                                            transitViewModel.updateShowStopRenameDialog(false)
+                                            transitViewModel.renameExternalStopName(stopcode)
+                                        }
+                                    )
+                                )
+
                             }
                         }
 
