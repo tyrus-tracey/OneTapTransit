@@ -215,6 +215,10 @@ class TransitViewModel @Inject constructor(
         _transitState.update { it.copy(userEntryStopCode = newStopCode) }
     }
 
+    fun updateUserTransitStopsLoaded(newState: Boolean) {
+        _transitState.update { it.copy(userTransitStopsLoaded = newState) }
+    }
+
     fun updateAddStopState(newState: SimpleWorkState) {
         _savedTransitStopsState.update { it.copy(addNewStopWorkState = newState) }
     }
@@ -488,7 +492,8 @@ data class TransitState(
     val realtimeFeed: FeedMessage = FeedMessage.getDefaultInstance(),
     val userEntryStopCode: String = "",
     val eQuerySuccess: Boolean = false,
-    val eQueryFailed: Boolean = false
+    val eQueryFailed: Boolean = false,
+    val userTransitStopsLoaded: Boolean = false
 )
 
 // State class for GTFS Static Data import operations
